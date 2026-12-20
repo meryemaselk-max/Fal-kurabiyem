@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cookie Fal Makinesi</title>
+  <style>
+    :root {
+      --bg-1: #fdf6f9;
+      --bg-2: #f1eaf8;
+      --chrome-1: #f7f8fa;
+      --chrome-2: #c9ced6;
+      --chrome-3: #8c939e;
+      --machine-body: #ffffff;
+      --text: #3a3240;
+      --muted: #7e7386;
+      --accent: #b887e8;
+      --accent-dark: #8f5dc2;
+      --card: rgba(255, 255, 255, 0.88);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, var(--bg-1), var(--bg-2));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 40px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: -0.5px;
+      color: #463854;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .machine-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      margin-top: 4px;
+    }
+
+    /* Üst kapak */
+    .dome-cap {
+      width: 118px;
+      height: 18px;
+      background: linear-gradient(90deg, var(--chrome-3), var(--chrome-1) 45%, var(--chrome-2) 75%, var(--chrome-3));
+      border-radius: 12px 12px 4px 4px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+      z-index: 5;
+      margin-bottom: -6px;
+    }
+
+    /* Cam küre hazne */
+    .globe {
+      width: 270px;
+      height: 270px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.25) 28%, rgba(235,230,245,0.18) 65%, rgba(160,150,180,0.28) 100%);
+      border: 4px solid rgba(255,255,255,0.75);
+      box-shadow:
+        inset -16px -18px 34px rgba(100,90,120,0.18),
+        inset 12px 12px 26px rgba(255,255,255,0.8),
+        0 14px 30px rgba(60,40,80,0.12);
+      position: relative;
+      overflow: hidden;
+      z-index: 3;
+    }
+
+    .globe::after {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 34px;
+      width: 68px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.55);
+      transform: rotate(-28deg);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .globe.shake {
+      animation: shakeGlobe 0.55s ease;
+    }
+
+    @keyframes shakeGlobe {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-3deg); }
+      40% { transform: rotate(3deg); }
+      60% { transform: rotate(-2deg); }
+      80% { transform: rotate(2deg); }
+    }
+
+    /* Hazne içindeki mini poşetli cookieler */
+    .mini-pack {
+      position: absolute;
+      width: 48px;
+      height: 54px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 3px 6px rgba(0,0,0,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      backdrop-filter: blur(2px);
+    }
+
+    .mini-pack::before, .mini-pack::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,0.8) 0 4px, transparent 4px 7px);
+    }
+    .mini-pack::before { top: 0; }
+    .mini-pack::after { bottom: 0; }
+
+    .mini-cookie {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      box-shadow: inset -3px -3px 5px rgba(0,0,0,0.2);
+      position: relative;
+    }
+
+    .mini-cookie::after {
+      content: "";
+      position: absolute;
+      width: 5px; height: 5px; border-radius: 50%;
+      background: rgba(60,30,15,0.75);
+      top: 7px; left: 8px;
+      box-shadow: 10px 3px 0 rgba(60,30,15,0.7), 4px 12px 0 rgba(60,30,15,0.75), 13px 13px 0 rgba(60,30,15,0.65);
+    }
+
+    /* Boyun / krom yaka */
+    .collar {
+      width: 192px;
+      height: 28px;
+      background: linear-gradient(90deg, var(--chrome-3), var(--chrome-1) 40%, var(--chrome-2) 70%, var(--chrome-3));
+      border-radius: 8px 8px 0 0;
+      margin-top: -18px;
+      z-index: 4;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.14);
+    }
+
+    /* Beyaz gövde */
+    .body-box {
+      width: 192px;
+      height: 175px;
+      background: linear-gradient(145deg, #ffffff, #f0eef4);
+      border-radius: 0 0 18px 18px;
+      border: 2px solid #e2dce8;
+      box-shadow: 0 16px 28px rgba(60,40,80,0.16);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 18px;
+      z-index: 4;
+    }
+
+    .coin-plate {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--chrome-1), var(--chrome-3));
+      box-shadow: inset 0 2px 5px rgba(255,255,255,0.8), 0 4px 10px rgba(0,0,0,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+      position: relative;
+      transition: transform 0.15s ease;
+    }
+
+    .coin-plate:active {
+      transform: scale(0.96);
+    }
+
+    .dial {
+      width: 58px;
+      height: 18px;
+      background: linear-gradient(180deg, #ffffff, #9fa6b2);
+      border-radius: 9px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.28);
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .dial.spin {
+      transform: rotate(360deg);
+    }
+
+    .dispenser {
+      width: 72px;
+      height: 36px;
+      margin-top: 22px;
+      border-radius: 8px 8px 12px 12px;
+      background: linear-gradient(180deg, #4f4859, #2f2a36);
+      border: 3px solid var(--chrome-2);
+      box-shadow: inset 0 6px 10px rgba(0,0,0,0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .controls {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(143,93,194,0.3);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #dfd6ea;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .status-bar {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Poşet & Cookie Açılış Sahnesi (Modal) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(40, 28, 52, 0.52);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .overlay.show {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .stage {
+      background: #fff;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 26px;
+      padding: 24px 20px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(30, 15, 45, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flavor-tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #f3ecfa;
+      color: #6f45a0;
+      margin-bottom: 12px;
+    }
+
+    .stage-title {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+    }
+
+    .stage-hint {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Poşet görünümü */
+    .big-pack {
+      width: 180px;
+      height: 200px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(242,238,248,0.85));
+      border: 2px dashed #cbbce0;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+
+    .big-pack:hover { transform: scale(1.03); }
+
+    .pack-seal {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 22px;
+      background: repeating-linear-gradient(90deg, #e5dcf0 0 8px, #f7f3fc 8px 16px);
+      border-radius: 14px 14px 0 0;
+      border-bottom: 2px dashed #b9a4d6;
+    }
+
+    /* Cookie Isırık Alanı */
+    .cookie-arena {
+      width: 210px;
+      height: 210px;
+      margin: 0 auto 10px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cookie-svg {
+      width: 185px;
+      height: 185px;
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,0.15));
+      transition: transform 0.12s ease;
+    }
+
+    .cookie-arena:active .cookie-svg {
+      transform: scale(0.93);
+    }
+
+    .crumb {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: flyCrumb 0.55s ease-out forwards;
+    }
+
+    @keyframes flyCrumb {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
+    }
+
+    .bite-counter {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* Fal Kağıdı */
+    .fortune-paper {
+      background: linear-gradient(180deg, #fffdf8, #fff7e8);
+      border: 1.5px solid #ead8b8;
+      border-radius: 14px;
+      padding: 22px 18px;
+      margin: 12px 0 18px;
+      box-shadow: 0 8px 20px rgba(130, 95, 45, 0.1);
+      animation: unfold 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes unfold {
+      0% { opacity: 0; transform: scaleY(0.2) translateY(10px); }
+      100% { opacity: 1; transform: scaleY(1) translateY(0); }
+    }
+
+    .fortune-text {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.5;
+      color: #5a4326;
+      font-weight: 600;
+    }
+
+    /* Koleksiyon */
+    .collection {
+      width: 100%;
+      max-width: 560px;
+      margin-top: 28px;
+      background: var(--card);
+      border: 1px solid #e6dcef;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 10px 26px rgba(60,40,80,0.06);
+    }
+
+    .collection h2 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      color: #463854;
+    }
+
+    .fortune-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .fortune-item {
+      background: #fff;
+      border: 1px solid #efe7f6;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fortune-item small {
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: 0.78rem;
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Cookie Fal Makinesi</h1>
+    <p class="subtitle">Kolu çevir, poşeti aç, kurabiyeyi ısır ve tatlı falını gör.</p>
+  </header>
+
+  <div class="machine-wrap">
+    <div class="dome-cap"></div>
+    <div class="globe" id="globe"></div>
+    <div class="collar"></div>
+    <div class="body-box">
+      <button class="coin-plate" id="spinBtn" title="Kolu Çevir">
+        <div class="dial" id="dial"></div>
+      </button>
+      <div class="dispenser"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="spinActionBtn">Kolu Çevir</button>
+    <button class="btn btn-ghost" id="resetBtn">Makineyi Yeniden Doldur</button>
+  </div>
+  <div class="status-bar" id="statusBar">Kalan cookie: 15 / 15</div>
+
+  <section class="collection">
+    <h2>Fal Koleksiyonum (<span id="collectedCount">0</span>)</h2>
+    <div class="fortune-list" id="fortuneList">
+      <p class="empty-msg">Henüz fal çıkmadı. İlk kurabiyeyi çevirmek için kola dokun!</p>
+    </div>
+  </section>
+
+  <!-- Poşet / Isırık / Fal Penceresi -->
+  <div class="overlay" id="overlay">
+    <div class="stage" id="stage"></div>
+  </div>
+
+  <script>
+    const FLAVORS = [
+      { id: 'matcha', name: 'Matchalı Cookie', color: '#8ab87a', chip: '#3d5a34', crumb: '#7ea86e' },
+      { id: 'white',  name: 'Beyaz Çikolatalı', color: '#ead8b8', chip: '#fff8ec', crumb: '#dfc9a4' },
+      { id: 'berry',  name: 'Çilekli Cookie', color: '#e899b0', chip: '#c24d72', crumb: '#dc859e' },
+      { id: 'choco',  name: 'Çikolatalı Cookie', color: '#c48f65', chip: '#4a2c18', crumb: '#b57f54' },
+      { id: 'coffee', name: 'Kahveli Cookie', color: '#a67b5b', chip: '#3d2516', crumb: '#916748' }
+    ];
+
+    const FORTUNES = [
+      "Bugün yüzünü sebepsiz yere güldürecek çok tatlı bir haber yolda.",
+      "İyi ki varsın; enerjin bulunduğun her ortama ışık katıyor.",
+      "Yakında uzun zamandır beklediğin güzel bir gelişmeyle karşılaşacaksın.",
+      "Küçük bir mola ver, kendini ödüllendir; gerçekten harika gidiyorsun.",
+      "Bugün karşına çıkan her şey düşündüğünden çok daha kolay çözülecek.",
+      "Birisi şu an seninle ilgili çok güzel şeyler düşünüyor.",
+      "Şans bugün kesinlikle senin tarafında; iç sesine güven.",
+      "Önümüzdeki günlerde kalbini ısıtacak sürpriz bir an seni bekliyor.",
+      "Yaptığın küçük iyilikler sana katlanarak geri dönecek.",
+      "Bugün denemek istediğin yeni bir şey sana çok iyi gelecek.",
+      "Gülüşün, bir başkasının bütün gününü güzelleştirecek güçte.",
+      "Harika bir fikir çok yakında aklına düşecek, not etmeyi unutma!",
+      "Kendinle gurur duyman gereken bir döneme giriyorsun.",
+      "Bugün sevdiğin bir şarkı tam doğru anda karşına çıkacak.",
+      "Hayal ettiğin o güzel gün sandığından çok daha yakın.",
+      "Etrafındaki insanlar senin samimiyetini ve zekanı çok seviyor.",
+      "Beklenmedik bir tebessüm ya da küçük bir hediye yolda.",
+      "Her şey tam olması gerektiği gibi, en güzel haliyle yoluna giriyor.",
+      "Bu hafta en az bir kez 'İyi ki!' diyeceğin harika bir an yaşayacaksın.",
+      "Bugünün yıldızı sensin; parlamaktan hiç çekinme!"
+    ];
+
+    let cookiesLeft = [];
+    let collected = [];
+    let currentCookie = null;
+    let bitesLeft = 5;
+    let isBusy = false;
+
+    const globe = document.getElementById('globe');
+    const dial = document.getElementById('dial');
+    const spinBtn = document.getElementById('spinBtn');
+    const spinActionBtn = document.getElementById('spinActionBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const statusBar = document.getElementById('statusBar');
+    const overlay = document.getElementById('overlay');
+    const stage = document.getElementById('stage');
+    const fortuneList = document.getElementById('fortuneList');
+    const collectedCount = document.getElementById('collectedCount');
+
+    // Web Audio API Ses Efektleri
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playClick() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(160, audioCtx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.09);
+    }
+
+    function playRustle() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const bufferSize = audioCtx.sampleRate * 0.18;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 2600;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start();
+    }
+
+    function playCrunch() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const bufferSize = audioCtx.sampleRate * 0.11;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1800;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.11);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start();
+    }
+
+    function playChime() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const start = audioCtx.currentTime + idx * 0.08;
+        gain.gain.setValueAtTime(0.12, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.36);
+      });
+    }
+
+    function initMachine() {
+      cookiesLeft = [];
+      // Her çeşitten 3 adet = toplam 15 cookie
+      FLAVORS.forEach(f => {
+        for (let i = 0; i < 3; i++) {
+          cookiesLeft.push({ ...f, uid: `${f.id}-${i}` });
+        }
+      });
+      // Karıştır
+      cookiesLeft.sort(() => Math.random() - 0.5);
+      renderGlobe();
+      updateStatus();
+    }
+
+    function renderGlobe() {
+      globe.innerHTML = '';
+      cookiesLeft.forEach((cookie, index) => {
+        const pack = document.createElement('div');
+        pack.className = 'mini-pack';
+        // Alt tarafa yığılmış gibi doğal konumlandırma
+        const row = Math.floor(index / 5);
+        const col = index % 5;
+        const left = 24 + col * 42 + (Math.random() * 14 - 7);
+        const bottom = 14 + row * 38 + (Math.random() * 10 - 5);
+        const rot = (Math.random() * 44 - 22).toFixed(1);
+        pack.style.left = `${left}px`;
+        pack.style.bottom = `${bottom}px`;
+        pack.style.transform = `rotate(${rot}deg)`;
+
+        const mini = document.createElement('div');
+        mini.className = 'mini-cookie';
+        mini.style.background = cookie.color;
+        pack.appendChild(mini);
+        globe.appendChild(pack);
+      });
+    }
+
+    function updateStatus() {
+      statusBar.textContent = `Kalan cookie: ${cookiesLeft.length} / 15`;
+      const empty = cookiesLeft.length === 0;
+      spinBtn.disabled = empty || isBusy;
+      spinActionBtn.disabled = empty || isBusy;
+    }
+
+    function spinMachine() {
+      if (isBusy || cookiesLeft.length === 0) return;
+      isBusy = true;
+      updateStatus();
+
+      dial.classList.remove('spin');
+      globe.classList.remove('shake');
+      void dial.offsetWidth;
+      dial.classList.add('spin');
+      globe.classList.add('shake');
+
+      playClick();
+      setTimeout(playClick, 140);
+      setTimeout(playClick, 280);
+
+      setTimeout(() => {
+        currentCookie = cookiesLeft.pop();
+        bitesLeft = 5;
+        renderGlobe();
+        updateStatus();
+        openPackStage();
+      }, 620);
+    }
+
+    function openPackStage() {
+      overlay.classList.add('show');
+      stage.innerHTML = `
+        <div class="flavor-tag">${currentCookie.name}</div>
+        <h3 class="stage-title">Poşetli Cookie Çıktı!</h3>
+        <p class="stage-hint">Açmak için poşetin üzerine dokun.</p>
+        <div class="big-pack" id="bigPack">
+          <div class="pack-seal"></div>
+          <div class="mini-cookie" style="width:96px;height:96px;background:${currentCookie.color};transform:scale(1.1);"></div>
+        </div>
+      `;
+
+      document.getElementById('bigPack').addEventListener('click', () => {
+        playRustle();
+        openCookieStage();
+      });
+    }
+
+    function buildCookieSVG(cookie, bitesTaken) {
+      // 5 ısırık maskesi (her dokunuşta kenardan ısırık kopar)
+      const biteCircles = [
+        `<circle cx="155" cy="70" r="34" fill="black"/>`,
+        `<circle cx="145" cy="135" r="38" fill="black"/>`,
+        `<circle cx="68" cy="155" r="42" fill="black"/>`,
+        `<circle cx="48" cy="75" r="48" fill="black"/>`,
+        `<circle cx="100" cy="100" r="95" fill="black"/>`
+      ];
+
+      const maskContent = biteCircles.slice(0, bitesTaken).join('');
+
+      return `
+        <svg class="cookie-svg" viewBox="0 0 200 200">
+          <defs>
+            <mask id="biteMask">
+              <rect width="200" height="200" fill="white"/>
+              ${maskContent}
+            </mask>
+          </defs>
+          <g mask="url(#biteMask)">
+            <circle cx="100" cy="100" r="82" fill="${cookie.color}" stroke="rgba(0,0,0,0.08)" stroke-width="3"/>
+            <circle cx="72" cy="68" r="10" fill="${cookie.chip}"/>
+            <circle cx="122" cy="62" r="8" fill="${cookie.chip}"/>
+            <circle cx="136" cy="108" r="11" fill="${cookie.chip}"/>
+            <circle cx="92" cy="128" r="10" fill="${cookie.chip}"/>
+            <circle cx="60" cy="112" r="9" fill="${cookie.chip}"/>
+            <circle cx="102" cy="88" r="7" fill="${cookie.chip}"/>
+            <circle cx="118" cy="144" r="8" fill="${cookie.chip}"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function spawnCrumbs(container, x, y, color) {
+      for (let i = 0; i < 8; i++) {
+        const c = document.createElement('div');
+        c.className = 'crumb';
+        c.style.background = color;
+        c.style.left = `${x}px`;
+        c.style.top = `${y}px`;
+        const dx = `${(Math.random() - 0.5) * 110}px`;
+        const dy = `${(Math.random() - 0.2) * 90}px`;
+        c.style.setProperty('--dx', dx);
+        c.style.setProperty('--dy', dy);
+        container.appendChild(c);
+        setTimeout(() => c.remove(), 550);
+      }
+    }
+
+    function openCookieStage() {
+      const bitesTaken = 5 - bitesLeft;
+      stage.innerHTML = `
+        <div class="flavor-tag">${currentCookie.name}</div>
+        <h3 class="stage-title">Afiyet Olsun!</h3>
+        <p class="stage-hint">Falını görmek için dokunup ısırık al.</p>
+        <div class="cookie-arena" id="cookieArena">
+          ${buildCookieSVG(currentCookie, bitesTaken)}
+        </div>
+        <div class="bite-counter">Kalan ısırık: <strong>${bitesLeft}</strong></div>
+      `;
+
+      const arena = document.getElementById('cookieArena');
+      arena.addEventListener('click', (e) => {
+        if (bitesLeft <= 0) return;
+        playCrunch();
+        bitesLeft--;
+        const rect = arena.getBoundingClientRect();
+        spawnCrumbs(arena, e.clientX - rect.left, e.clientY - rect.top, currentCookie.crumb);
+
+        if (bitesLeft === 0) {
+          setTimeout(() => {
+            showFortuneStage();
+          }, 260);
+        } else {
+          const taken = 5 - bitesLeft;
+          arena.innerHTML = buildCookieSVG(currentCookie, taken);
+          stage.querySelector('.bite-counter').innerHTML = `Kalan ısırık: <strong>${bitesLeft}</strong>`;
+        }
+      });
+    }
+
+    function showFortuneStage() {
+      playChime();
+      const fortune = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+      collected.unshift({ text: fortune, flavor: currentCookie.name });
+      renderCollection();
+
+      stage.innerHTML = `
+        <div class="flavor-tag">${currentCookie.name}</div>
+        <h3 class="stage-title">Tatlı Falın Çıktı!</h3>
+        <div class="fortune-paper">
+          <p class="fortune-text">“${fortune}”</p>
+        </div>
+        <button class="btn" id="closeStageBtn">Harika, Kapat</button>
+      `;
+
+      document.getElementById('closeStageBtn').addEventListener('click', () => {
+        overlay.classList.remove('show');
+        isBusy = false;
+        updateStatus();
+      });
+    }
+
+    function renderCollection() {
+      collectedCount.textContent = collected.length;
+      if (collected.length === 0) {
+        fortuneList.innerHTML = '<p class="empty-msg">Henüz fal çıkmadı. İlk kurabiyeyi çevirmek için kola dokun!</p>';
+        return;
+      }
+      fortuneList.innerHTML = collected.map(item => `
+        <div class="fortune-item">
+          <span>${item.text}</span>
+          <small>${item.flavor}</small>
+        </div>
+      `).join('');
+    }
+
+    spinBtn.addEventListener('click', spinMachine);
+    spinActionBtn.addEventListener('click', spinMachine);
+    resetBtn.addEventListener('click', () => {
+      isBusy = false;
+      overlay.classList.remove('show');
+      initMachine();
+    });
+
+    initMachine();
+  </script>
+</body>
+</html>
